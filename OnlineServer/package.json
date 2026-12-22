@@ -4,9 +4,12 @@
   "private": true,
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "postinstall": "node prepare-vendor.cjs"
   },
   "dependencies": {
-    "socket.io": "4.8.4"
+    "socket.io": "4.8.4",
+    "three": "0.180.0",
+    "three-mesh-bvh": "0.9.18"
   }
 }
