@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Zero Down Engine 1.3.3 — Performance Optimization</title>
+<title>Zero Down Engine 1.4.3 — Local Modules</title>
 <style>
 :root{--bg:#090d14;--panel:#111925;--panel2:#172333;--line:#29394e;--text:#e8eef8;--muted:#8d9cb0;--blue:#4c8dff;--cyan:#39d6cf;--green:#179b80;--red:#ff647c}
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);font:13px Inter,Segoe UI,Arial,sans-serif}button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#1a2637;border-radius:7px;padding:7px 10px}button:hover{border-color:var(--cyan);background:#20334a}button:disabled{opacity:.4;cursor:not-allowed}
@@ -36,15 +36,23 @@
 .aaa-note{margin:0 9px 12px;padding:9px;border:1px solid #37536a;border-radius:8px;background:#142131;color:#a9bdd2;font-size:9px;line-height:1.55}
 #aaaLibrary .tile{border-color:#45617b;background:linear-gradient(145deg,#1b2d42,#172333)}
 #aaaLibrary .tile:hover{border-color:var(--cyan);background:#203b4c}
-</style>
+.field-block{display:flex;flex-direction:column;gap:5px;margin:8px 0;color:#aebfd3;font-size:10px;font-weight:700}.field-block input,.field-block select,.field-block textarea{width:100%;min-width:0;padding:7px 8px;border:1px solid #344a63;border-radius:6px;background:#0b1420;color:#f0f5fb;font:inherit;font-size:10px;outline:none}.field-block textarea{min-height:52px;resize:vertical;line-height:1.45}.field-block input:focus,.field-block select:focus,.field-block textarea:focus{border-color:var(--cyan)}.field-pair{display:grid;grid-template-columns:1fr 1fr;gap:7px}.field-check{display:flex;align-items:center;gap:7px;margin:8px 0;color:#c7d5e8;font-size:10px}.field-check input{accent-color:var(--cyan)}.field-help{color:var(--muted);font-size:9px;line-height:1.5;margin-top:5px}.field-block input:disabled,.field-block select:disabled{opacity:.45} #zdeBootError{position:fixed;z-index:20000;left:12px;right:12px;bottom:36px;padding:12px 14px;border:1px solid #c45a70;border-radius:9px;background:#351c27;color:#ffe8ee;font:12px/1.5 Segoe UI,Arial,sans-serif;white-space:pre-wrap;display:none} \n</style>
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.9.18/build/index.module.js"}}
+{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/","three-mesh-bvh":"./vendor/three-mesh-bvh/build/index.module.js"}}
 </script>
 </head>
 <body>
+<div id="zdeBootError" role="alert"></div>
+<script>
+(function(){
+ const show=function(message){const el=document.getElementById('zdeBootError');if(!el)return;el.style.display='block';el.textContent='ZDE could not start the 3D editor. '+message+' Check that OnlineServer\\node_modules has been installed and the vendor folder exists.';};
+ window.addEventListener('error',function(event){if(event.target&&event.target!==window){show('A required script or module failed to load: '+(event.target.src||event.target.href||'unknown resource'));return;}if(event.message)show(event.message);});
+ window.addEventListener('unhandledrejection',function(event){const reason=event.reason;show(reason&&reason.message?reason.message:String(reason||'Unknown startup error'));});
+})();
+</script>
 <div class="app">
 <header class="topbar">
-  <div class="brand"><b>ZERO DOWN</b> ENGINE</div><span class="version">1.3.3 PERFORMANCE</span>
+  <div class="brand"><b>ZERO DOWN</b> ENGINE</div><span class="version">1.4.3 LOCAL MODULES</span>
   <div class="actions"><button id="undoBtn" title="Undo · Ctrl+Z" disabled>↶ Undo</button><button id="redoBtn" title="Redo · Ctrl+Y" disabled>↷ Redo</button><button id="saveBtn">Save</button><button id="loadBtn">Load</button><button id="buildBtn" class="build">⬇ Build</button><button id="playBtn" class="play" aria-pressed="false">▶ Play</button></div>
 </header>
 <nav class="toolbar">
@@ -117,6 +125,7 @@
       <div class="tile" data-behavior="cameraFirst"><span class="emoji">👁️</span><small>First Person</small></div>
       <div class="tile" data-behavior="cameraThird"><span class="emoji">🎥</span><small>Third Person</small></div>
       <div class="tile" data-behavior="physics"><span class="emoji">🧲</span><small>Physics</small></div>
+      <div class="tile" data-behavior="online"><span class="emoji">🌐</span><small>Online System</small></div>
       <div class="tile" data-behavior="driving"><span class="emoji">🚗</span><small>Driving</small></div>
       <div class="tile" data-behavior="interior"><span class="emoji">🚪</span><small>Interact / Portal</small></div>
       <div class="tile" data-behavior="collectible"><span class="emoji">💎</span><small>Collectible</small></div>
@@ -170,7 +179,7 @@
     <div id="activeBehaviors"><div class="empty-list">Select an object to see its behaviors.</div></div>
   </aside>
 </main>
-<footer class="status"><span><span class="dot">●</span> Ready</span><span id="statusMode">3D workspace</span><span id="statusCount">0 objects</span><span class="right">Zero Down Engine 1.2 · No-code game creation</span></footer>
+<footer class="status"><span><span class="dot">●</span> Ready</span><span id="statusMode">3D workspace</span><span id="statusCount">0 objects</span><span class="right">Zero Down Engine 1.4.3 · No-code game creation</span></footer>
 </div>
 <div class="modal" id="buildModal" aria-hidden="true">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="buildTitle">
@@ -178,8 +187,8 @@
     <label class="modal-label">Game title<input id="gameTitle" type="text" maxlength="60" value="My Zero Down Game"></label>
     <div class="modal-row"><label class="modal-label">Target<select id="buildTarget"><option value="auto">Desktop + Mobile Web</option><option value="desktop">Desktop Web</option><option value="mobile">Mobile Web</option></select></label>
     <label class="modal-label">Quality<select id="buildQuality"><option value="performance">Performance</option><option value="high" selected>High Quality</option><option value="ultra">Ultra / AAA</option></select></label></div>
-    <div class="build-note">Creates a playable game HTML file, separate from the editor. Used GLB models are embedded in the build when they can be read from your models folder.</div>
-    <div id="buildReport" class="build-report">For best results, run the editor using VS Code Live Server.</div>
+    <div class="build-note">Creates a playable game HTML file, separate from the editor. Used GLB models are embedded when available. Keep the vendor/ folder beside the exported HTML because it contains the local Three.js runtime. If ZDE Online System is attached, the game connects to the Node.js server configured in that Behavior; the server is not embedded in the HTML.</div>
+    <div id="buildReport" class="build-report">For best results, run the editor using VS Code Live Server. Online games also need the separate ZDE Online Server package.</div>
     <div class="modal-actions"><button id="cancelBuild">Cancel</button><button id="generateBuild" class="build-primary">⬇ Generate Web Game</button></div>
   </div>
 </div>
@@ -189,6 +198,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {clone as cloneSkeleton} from 'three/addons/utils/SkeletonUtils.js';
 let bvhAccelerationEnabled=false;
 const bvhReady=import('three-mesh-bvh').then(module=>{
  if(typeof module.computeBoundsTree==='function'&&typeof module.acceleratedRaycast==='function'){
@@ -239,8 +249,8 @@ const MODEL_ASSETS={
  car:{name:'Car',path:'./models/3D/objects/CAR.glb',icon:'🚗',category:'vehicle',targetHeight:1.55,solid:true}
 };
 const gltfLoader=new GLTFLoader();
-const behaviorNames={controller:'Player Controller',camera:'Follow Camera',cameraFirst:'First Person Camera',cameraThird:'Third Person Camera',physics:'Physics',driving:'Vehicle Driving',interior:'Interact / Portal',collectible:'Collectible',enemyAI:'Chase Target',rotate:'Rotate',float:'Float',bounce:'Bounce',move:'Move',patrol:'Patrol',orbit:'Orbit',follow:'Follow Target',flee:'Flee Target',wander:'Wander',pulse:'Pulse Scale',face:'Face Target',fade:'Fade',colorCycle:'Color Cycle',spin:'3D Spin',magnet:'Magnet',aat:'Advanced Asset Technology'};
-const behaviorIcons={controller:'🎮',camera:'📷',cameraFirst:'👁️',cameraThird:'🎥',physics:'🧲',driving:'🚗',interior:'🚪',collectible:'💎',enemyAI:'👾',rotate:'🔄',float:'🎈',bounce:'🌊',move:'↔️',patrol:'🚶',orbit:'🪐',follow:'🧭',flee:'💨',wander:'🌀',pulse:'💗',face:'👁️',fade:'🌫️',colorCycle:'🌈',spin:'🌪️',magnet:'🧲',aat:'🧬'};
+const behaviorNames={online:'ZDE Online System',controller:'Player Controller',camera:'Follow Camera',cameraFirst:'First Person Camera',cameraThird:'Third Person Camera',physics:'Physics',driving:'Vehicle Driving',interior:'Interact / Portal',collectible:'Collectible',enemyAI:'Chase Target',rotate:'Rotate',float:'Float',bounce:'Bounce',move:'Move',patrol:'Patrol',orbit:'Orbit',follow:'Follow Target',flee:'Flee Target',wander:'Wander',pulse:'Pulse Scale',face:'Face Target',fade:'Fade',colorCycle:'Color Cycle',spin:'3D Spin',magnet:'Magnet',aat:'Advanced Asset Technology'};
+const behaviorIcons={online:'🌐',controller:'🎮',camera:'📷',cameraFirst:'👁️',cameraThird:'🎥',physics:'🧲',driving:'🚗',interior:'🚪',collectible:'💎',enemyAI:'👾',rotate:'🔄',float:'🎈',bounce:'🌊',move:'↔️',patrol:'🚶',orbit:'🪐',follow:'🧭',flee:'💨',wander:'🌀',pulse:'💗',face:'👁️',fade:'🌫️',colorCycle:'🌈',spin:'🌪️',magnet:'🧲',aat:'🧬'};
 let scene,camera,renderer,controls,raycaster,groundPlane,hemisphereLight,sunLight,floorMesh,dragObject=null,assetDrag=null,behaviorDrag=null,ghost=null,toastTimer=null,lastFrame=0,suppressTileClick=false;
 let ctx2,animationTime=0,perfFrames=0,perfLast=0;
 let playCameraYaw=0,playCameraPitch=-0.08,playLookPointerId=null,playLookX=0,playLookY=0;
@@ -467,7 +477,7 @@ async function buildGLBModel(modelId){
  imported.position.y-=bounds.min.y;
  imported.position.z-=center.z;
  imported.updateMatrixWorld(true);
- await bvhReady;optimizeStaticGeometry(imported);
+ optimizeStaticGeometry(imported);
  imported.traverse(child=>{if(child.isMesh){child.castShadow=false;child.receiveShadow=false;child.frustumCulled=true}});
  const node=new THREE.Group();node.add(imported);node.updateMatrixWorld(true);
  let interiorData={interiorColliders:[],interiorFloorBoxes:[],interiorFloorY:null,interiorEntryPoint:null};
@@ -518,6 +528,9 @@ function addBehavior(obj,type){
  if(!obj.behaviors)obj.behaviors=[];
  if(!behaviorNames[type]){toast('Unknown behavior');return}
  if(type==='aat'&&state.mode!=='3d'){toast('AAT is available in 3D scenes');return}
+ if(type==='online'&&state.mode!=='3d'){toast('ZDE Online requires a 3D scene');return}
+ if(type==='online'&&state.objects.some(other=>other!==obj&&hasBehavior(other,'online'))){toast('Only one ZDE Online System is allowed per game');return}
+ if(type==='online'&&!hasBehavior(obj,'controller')&&!hasBehavior(obj,'driving')){toast('Add Player Controller or Vehicle Driving to this object first');return}
  if((type==='cameraFirst'||type==='cameraThird')&&state.mode!=='3d'){toast('First Person and Third Person cameras require a 3D scene');return}
  if(obj.behaviors.some(b=>b.type===type)){toast('Already added');return}
  const before=beginHistory();
@@ -530,7 +543,8 @@ function addBehavior(obj,type){
  const behavior={type,enabled:true,time:0,baseX:p.x,baseY:p.y,baseZ:p.z,baseX2:obj.x2,baseY2:obj.y2,baseScaleX:sc.x,baseScaleY:sc.y,baseScaleZ:sc.z};
  if(type==='aat'){behavior.detailThreshold=.035;behavior.shadowDistance=75;behavior.screenSpaceLOD=true}
  if(type==='controller'){behavior.speed=5.8;behavior.jump=7.2;behavior.gravity=18;behavior.stepHeight=.72;behavior.groundSnap=1.15;behavior.maxSlopeAngle=52;obj.runtime.vy=0;obj.runtime.onGround=true;obj.runtime.jumpHeld=false}
- if(type==='physics'){behavior.gravity=18;behavior.maxSlopeAngle=58;obj.runtime.vy=0;obj.runtime.onGround=false}
+ if(type==='physics'){editorPhysicsMeshCache.delete(obj.node);const worldSize=worldBounds(obj).getSize(new THREE.Vector3());behavior.gravity=18;behavior.maxSlopeAngle=58;behavior.colliderMode='automatic';behavior.colliderShape=obj.kind==='sphere'?'sphere':obj.kind==='cylinder'?'cylinder':obj.kind==='player'?'capsule':'box';behavior.colliderSizeX=Math.max(.05,worldSize.x/Math.max(.001,Math.abs(sc.x)));behavior.colliderSizeY=Math.max(.05,worldSize.y/Math.max(.001,Math.abs(sc.y)));behavior.colliderSizeZ=Math.max(.05,worldSize.z/Math.max(.001,Math.abs(sc.z)));behavior.bodyType='dynamic';behavior.mass=1;behavior.friction=.6;behavior.restitution=.08;behavior.collisionEnabled=true;obj.runtime.vy=0;obj.runtime.onGround=false}
+ if(type==='online'){behavior.serverUrl='http://localhost:3000';behavior.maxPlayers=5;behavior.allowSkinSelection=true;behavior.skinOptions='Blue:#4c8dff, Cyan:#39d6cf, Green:#28a879, Orange:#e5a84b';behavior.autoSpawn=true;behavior.spawnMode='center';behavior.spawnX=0;behavior.spawnZ=0;behavior.chatEnabled=false}
  if(type==='driving'){behavior.maxSpeed=15;behavior.acceleration=9;behavior.brake=15;behavior.steering=2.1;obj.runtime.velocity=0;obj.runtime.vy=0;obj.runtime.onGround=true;if(!hasBehavior(obj,'camera'))obj.behaviors.push({type:'camera',enabled:true,time:0,baseX:p.x,baseY:p.y,baseZ:p.z,baseX2:obj.x2,baseY2:obj.y2,baseScaleX:sc.x,baseScaleY:sc.y,baseScaleZ:sc.z})}
  if(type==='interior') {behavior.enterRadius=3.8;behavior.exitRadius=2.2}
  if(['move','patrol','follow','flee','wander','enemyAI','magnet'].includes(type)){behavior.speed=type==='magnet'?5:2.2;behavior.distance=3;behavior.distance2D=90;behavior.radius=5;behavior.radius2D=180;behavior.axis='x'}
@@ -542,7 +556,7 @@ function addBehavior(obj,type){
  obj.behaviors.push(behavior);
  refresh();commitHistory(before,'Add '+behaviorNames[type]);toast(behaviorNames[type]+' added to '+obj.name);
 }
-function removeBehavior(obj,type){if(!obj)return;const before=beginHistory();obj.behaviors=obj.behaviors.filter(b=>b.type!==type);refresh();commitHistory(before,'Remove behavior');toast('Behavior removed')}
+function removeBehavior(obj,type){if(!obj)return;const before=beginHistory();if(type==='physics')invalidateEditorPhysicsData(obj);obj.behaviors=obj.behaviors.filter(b=>b.type!==type);refresh();commitHistory(before,'Remove behavior');toast('Behavior removed')}
 function axisControl(label,axis,value,min,max,step,setting,unit=''){
  return `<div class="axis-row"><label>${label}</label><input type="range" min="${min}" max="${max}" step="${step}" value="${Number(value)||0}" data-setting="${setting}-${axis}" aria-label="${label} ${axis.toUpperCase()}"><output>${(Number(value)||0).toFixed(2)}${unit}</output></div>`;
 }
@@ -564,6 +578,7 @@ function refresh(){
  else{
   const controller=obj.behaviors.find(b=>b.type==='controller'),physics=obj.behaviors.find(b=>b.type==='physics'),driving=obj.behaviors.find(b=>b.type==='driving');
   const p=obj.node.position,sc=obj.node.scale,r=obj.node.rotation;
+  const physicsAutoShape=obj.kind==='sphere'?'sphere':obj.kind==='cylinder'?'cylinder':(obj.kind==='player'||obj.category==='character')?'capsule':'box';
   $('objectSettings').innerHTML=`
    <div class="setting-card"><div class="setting-head"><span>OBJECT NAME</span><strong>TEXT</strong></div><input class="name-input" id="objectNameInput" maxlength="60" value="${escapeHTML(obj.name)}" aria-label="Object name"><div class="inspector-actions"><button id="duplicateObjectBtn">▣ Duplicate</button><button id="visibilityObjectBtn">${obj.node.visible?'◉ Hide':'○ Show'}</button><button id="lockObjectBtn">${obj.locked?'🔒 Unlock':'♧ Lock'}</button><button id="deleteObjectBtn">⌫ Delete</button></div><div class="inspector-note">Drag objects in the scene to move them. Locked objects cannot be moved until unlocked.</div></div>
    <div class="setting-card"><div class="setting-head"><span>📍 Position / Coordinates</span><strong>XYZ</strong></div>
@@ -578,7 +593,30 @@ function refresh(){
     <button class="wide-btn" id="resetRotation">↺ Reset rotation</button>
    </div>
    ${controller?`<div class="setting-card"><div class="setting-head"><span>🏃 Movement speed</span><strong id="speedReadout">${(controller.speed??5.8).toFixed(1)}</strong></div><input type="range" min="1" max="12" step="0.2" value="${controller.speed??5.8}" data-setting="speed"><div class="setting-head" style="margin:10px 0 8px"><span>🦘 Jump height</span><strong id="jumpReadout">${(controller.jump??7.2).toFixed(1)}</strong></div><input type="range" min="2" max="12" step="0.2" value="${controller.jump??7.2}" data-setting="jump"><div class="setting-head" style="margin:10px 0 8px"><span>🌍 Gravity</span><strong id="gravityReadout">${(controller.gravity??18).toFixed(1)}</strong></div><input type="range" min="5" max="30" step="0.5" value="${controller.gravity??18}" data-setting="gravity"><div class="setting-head" style="margin:10px 0 8px"><span>🧗 Maximum slope</span><strong id="slopeReadout">${(controller.maxSlopeAngle??52).toFixed(0)}°</strong></div><input type="range" min="20" max="65" step="1" value="${controller.maxSlopeAngle??52}" data-setting="maxSlope"><div class="setting-head" style="margin:10px 0 8px"><span>🪜 Step height</span><strong id="stepHeightReadout">${(controller.stepHeight??.72).toFixed(2)}</strong></div><input type="range" min="0.2" max="1.5" step="0.05" value="${controller.stepHeight??.72}" data-setting="stepHeight"></div>`:''}
-   ${physics&&!controller?`<div class="setting-card"><div class="setting-head"><span>🌍 Gravity</span><strong id="physicsGravityReadout">${(physics.gravity??18).toFixed(1)}</strong></div><input type="range" min="5" max="30" step="0.5" value="${physics.gravity??18}" data-setting="physicsGravity"></div>`:''}
+   ${physics?`<div class="setting-card"><div class="setting-head"><span>🧲 ZDE PHYSICS</span><strong>COLLIDER</strong></div>
+    <label class="field-block">Collider Mode<select data-physics-field="colliderMode"><option value="automatic" ${physics.colliderMode!=='manual'?'selected':''}>Automatic</option><option value="manual" ${physics.colliderMode==='manual'?'selected':''}>Manual</option></select></label>
+    <label class="field-block">Collider Shape<select data-physics-field="colliderShape" ${physics.colliderMode!=='manual'?'disabled':''}><option value="box" ${(physics.colliderMode==='manual'?(physics.colliderShape||'box')==='box':physicsAutoShape==='box')?'selected':''}>Box</option><option value="sphere" ${(physics.colliderMode==='manual'?physics.colliderShape==='sphere':physicsAutoShape==='sphere')?'selected':''}>Sphere</option><option value="capsule" ${(physics.colliderMode==='manual'?physics.colliderShape==='capsule':physicsAutoShape==='capsule')?'selected':''}>Capsule</option><option value="cylinder" ${(physics.colliderMode==='manual'?physics.colliderShape==='cylinder':physicsAutoShape==='cylinder')?'selected':''}>Cylinder</option><option value="mesh" ${physics.colliderMode==='manual'&&physics.colliderShape==='mesh'?'selected':''}>Mesh (use model geometry)</option></select></label>
+    <div class="field-help">Automatic estimates a collider from the object's geometry. Manual lets you choose the collider shape and dimensions.</div>
+    <div class="field-pair"><label class="field-block">Width<input type="number" min="0.05" max="100" step="0.05" value="${physics.colliderSizeX??1}" data-physics-field="colliderSizeX" ${physics.colliderMode!=='manual'?'disabled':''}></label><label class="field-block">Height<input type="number" min="0.05" max="100" step="0.05" value="${physics.colliderSizeY??1}" data-physics-field="colliderSizeY" ${physics.colliderMode!=='manual'?'disabled':''}></label></div>
+    <label class="field-block">Depth<input type="number" min="0.05" max="100" step="0.05" value="${physics.colliderSizeZ??1}" data-physics-field="colliderSizeZ" ${physics.colliderMode!=='manual'?'disabled':''}></label>
+    <label class="field-block">Body Type<select data-physics-field="bodyType"><option value="dynamic" ${physics.bodyType!=='static'?'selected':''}>Dynamic</option><option value="static" ${physics.bodyType==='static'?'selected':''}>Static</option></select></label>
+    <div class="field-pair"><label class="field-block">Mass<input type="number" min="0.01" max="10000" step="0.1" value="${physics.mass??1}" data-physics-field="mass"></label><label class="field-block">Gravity<input type="number" min="0" max="100" step="0.5" value="${physics.gravity??18}" data-physics-field="gravity"></label></div>
+    <div class="field-pair"><label class="field-block">Friction<input type="number" min="0" max="1" step="0.05" value="${physics.friction??.6}" data-physics-field="friction"></label><label class="field-block">Bounciness<input type="number" min="0" max="1" step="0.05" value="${physics.restitution??.08}" data-physics-field="restitution"></label></div>
+    <label class="field-check"><input type="checkbox" data-physics-field="collisionEnabled" ${physics.collisionEnabled!==false?'checked':''}> Enable collision</label>
+    ${controller?`<div class="field-help">The Player Controller still uses ZDE's character movement and slope solver; Physics supplies its collider and gravity settings.</div>`:''}
+   </div>`:''}
+   ${obj.behaviors.some(b=>b.type==='online')?(()=>{const online=obj.behaviors.find(b=>b.type==='online');return `<div class="setting-card"><div class="setting-head"><span>🌐 ZDE ONLINE SYSTEM</span><strong>NETWORK</strong></div>
+    <label class="field-block">Online Server URL<input type="url" data-online-field="serverUrl" value="${escapeHTML(online.serverUrl||'http://localhost:3000')}" placeholder="https://your-server.example"></label>
+    <div class="field-help">The generated game connects to a separate Node.js + Socket.IO server. localhost is for testing on this computer only.</div>
+    <label class="field-block">Maximum Players<input type="number" min="2" max="32" step="1" data-online-field="maxPlayers" value="${online.maxPlayers??5}"></label>
+    <label class="field-check"><input type="checkbox" data-online-field="allowSkinSelection" ${online.allowSkinSelection!==false?'checked':''}> Let players choose a skin</label>
+    <label class="field-block">Skin Choices (name:#hex, comma separated)<textarea data-online-field="skinOptions">${escapeHTML(online.skinOptions||'Blue:#4c8dff, Cyan:#39d6cf, Green:#28a879')}</textarea></label>
+    <label class="field-check"><input type="checkbox" data-online-field="autoSpawn" ${online.autoSpawn!==false?'checked':''}> Automatically spawn other players</label>
+    <label class="field-block">Spawn Location<select data-online-field="spawnMode"><option value="center" ${(online.spawnMode||'center')==='center'?'selected':''}>Around map center</option><option value="custom" ${online.spawnMode==='custom'?'selected':''}>Custom coordinates</option><option value="random" ${online.spawnMode==='random'?'selected':''}>Random around center</option></select></label>
+    <div class="field-pair"><label class="field-block">Spawn X<input type="number" step="0.5" data-online-field="spawnX" value="${online.spawnX??0}" ${online.spawnMode!=='custom'?'disabled':''}></label><label class="field-block">Spawn Z<input type="number" step="0.5" data-online-field="spawnZ" value="${online.spawnZ??0}" ${online.spawnMode!=='custom'?'disabled':''}></label></div>
+    <label class="field-check"><input type="checkbox" data-online-field="chatEnabled" ${online.chatEnabled?'checked':''}> Enable text chat</label>
+    <div class="field-help">At game start players enter a name, optionally choose a skin, then create a room or join with its code. Player names are shown in the room list.</div>
+   </div>`})():''}
    ${driving?`<div class="setting-card"><div class="setting-head"><span>🚗 Maximum speed</span><strong id="maxSpeedReadout">${(driving.maxSpeed??15).toFixed(1)}</strong></div><input type="range" min="5" max="35" step="1" value="${driving.maxSpeed??15}" data-setting="maxSpeed"><div class="setting-head" style="margin:10px 0 8px"><span>⚙️ Acceleration</span><strong id="accelReadout">${(driving.acceleration??9).toFixed(1)}</strong></div><input type="range" min="2" max="20" step="0.5" value="${driving.acceleration??9}" data-setting="acceleration"><div class="setting-head" style="margin:10px 0 8px"><span>↪ Steering</span><strong id="steeringReadout">${(driving.steering??2.1).toFixed(1)}</strong></div><input type="range" min="0.5" max="4" step="0.1" value="${driving.steering??2.1}" data-setting="steering"></div>`:''}
    ${obj.category==='interior'?`<div class="setting-card"><div class="setting-head"><span>🧱 Wall colliders / Floor patches</span><strong>${obj.interiorColliders?.length||0} / ${obj.interiorFloorBoxes?.length||0}</strong></div><div class="setting-note">Wall and floor collision shapes are generated in the model's corrected local coordinates. Entry uses a safe point on the largest detected floor patch.</div></div>`:''}`;
   let objectNameHistoryStart=null;
@@ -615,6 +653,12 @@ function refresh(){
   });
   $('uniformScale').onclick=()=>{uniform=!uniform;$('uniformScale').textContent='🔗 Uniform scale: '+(uniform?'ON':'OFF')};
   $('resetRotation').onclick=()=>{const before=beginHistory();obj.node.rotation.set(0,0,0);refresh();commitHistory(before,'Reset rotation')};
+  $('objectSettings').querySelectorAll('[data-physics-field]').forEach(input=>{
+   input.addEventListener('change',()=>{const behavior=obj.behaviors.find(b=>b.type==='physics');if(!behavior)return;const before=beginHistory(),key=input.dataset.physicsField;let value=input.type==='checkbox'?input.checked:Number(input.value);if(input.type==='number'&&!Number.isFinite(value))return;if(typeof value==='number'){const limits={colliderSizeX:[.05,100],colliderSizeY:[.05,100],colliderSizeZ:[.05,100],mass:[.01,10000],gravity:[0,100],friction:[0,1],restitution:[0,1]};if(limits[key])value=THREE.MathUtils.clamp(value,...limits[key]);input.value=String(value)}behavior[key]=value;invalidateEditorPhysicsData(obj);refresh();commitHistory(before,'Physics '+key)});
+  });
+  $('objectSettings').querySelectorAll('[data-online-field]').forEach(input=>{
+   input.addEventListener('change',()=>{const behavior=obj.behaviors.find(b=>b.type==='online');if(!behavior)return;const before=beginHistory(),key=input.dataset.onlineField;let value=input.type==='checkbox'?input.checked:input.type==='number'?Number(input.value):input.value;if(input.type==='number'&&!Number.isFinite(value))return;if(key==='maxPlayers')value=THREE.MathUtils.clamp(Math.round(value),2,32);if(key==='serverUrl'){try{const parsed=new URL(value);if(!['http:','https:'].includes(parsed.protocol))throw new Error();value=parsed.origin}catch(_){toast('Enter a valid http:// or https:// server URL');input.value=behavior.serverUrl||'http://localhost:3000';return}}behavior[key]=value;refresh();commitHistory(before,'Online '+key)});
+  });
  }
  draw2D();updateHistoryButtons();
 }
@@ -708,30 +752,47 @@ function cameraBehavior(o){return o?.behaviors?.find(b=>(b.type==='cameraFirst'|
 function rotatePlayCamera(dx,dy){playCameraYaw-=dx*.0042;playCameraPitch=THREE.MathUtils.clamp(playCameraPitch-dy*.0032,-1.2,1.2)}
 function isVehicle(o){return !!o&&hasBehavior(o,'driving')}
 function controlledObjectBehavior(type){return ['move','patrol','orbit','follow','flee','wander','magnet','enemyAI','float','bounce'].includes(type)}
-function isSolidObject(o){return ['cube','sphere','house','tree','cylinder','platform','ground','enemy'].includes(o.kind)||o.behaviors?.some(b=>b.type==='physics'&&b.enabled!==false)||(o.kind==='model'&&o.solid!==false&&o.category!=='interior'&&o.category!=='collectible'&&o.category!=='vehicle')}
+function isSolidObject(o){const physics=o.behaviors?.find(b=>b.type==='physics'&&b.enabled!==false);if(physics)return physics.collisionEnabled!==false;return ['cube','sphere','house','tree','cylinder','platform','ground','enemy'].includes(o.kind)||(o.kind==='model'&&o.solid!==false&&o.category!=='interior'&&o.category!=='collectible'&&o.category!=='vehicle')}
 function worldBounds(obj){obj.node.updateWorldMatrix(true,true);return new THREE.Box3().setFromObject(obj.node)}
 function horizontalOverlap(a,b,pad=0){return a.max.x> b.min.x+pad&&a.min.x< b.max.x-pad&&a.max.z>b.min.z+pad&&a.min.z<b.max.z-pad}
 const editorGroundRaycaster=new THREE.Raycaster();
 editorGroundRaycaster.firstHitOnly=true;
 const editorGroundDown=new THREE.Vector3(0,-1,0);
 const editorPhysicsMeshCache=new WeakMap();
-function getEditorPhysicsData(obj){
- let data=editorPhysicsMeshCache.get(obj.node);
- obj.node.updateWorldMatrix(true,true);
- if(!data){
-  const meshes=[];obj.node.traverse(child=>{if(child.isMesh&&child.geometry)meshes.push(child)});
-  const inverseRoot=new THREE.Matrix4().copy(obj.node.matrixWorld).invert(),localBounds=new THREE.Box3();
-  for(const mesh of meshes){
-   if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
-   const relative=new THREE.Matrix4().multiplyMatrices(inverseRoot,mesh.matrixWorld);
-   localBounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(relative));
-  }
-  data={meshes,localBounds,worldBounds:new THREE.Box3()};
-  editorPhysicsMeshCache.set(obj.node,data);
- }
- data.worldBounds.copy(data.localBounds).applyMatrix4(obj.node.matrixWorld);
- return data;
+function getPhysicsColliderDefinition(obj,localBounds){
+ const b=obj.behaviors?.find(v=>v.type==='physics'&&v.enabled!==false);if(!b)return null;
+ const size=localBounds.getSize(new THREE.Vector3()),center=localBounds.getCenter(new THREE.Vector3());
+ const automaticShape=obj.kind==='sphere'?'sphere':obj.kind==='cylinder'?'cylinder':(obj.kind==='player'||obj.category==='character')?'capsule':'box';
+ const shape=b.colliderMode==='manual'?(b.colliderShape||'box'):automaticShape;
+ const manual=b.colliderMode==='manual';
+ const dims=manual?new THREE.Vector3(Math.max(.05,Number(b.colliderSizeX)||1),Math.max(.05,Number(b.colliderSizeY)||1),Math.max(.05,Number(b.colliderSizeZ)||1)):size;
+ return {behavior:b,shape,center,size:dims,manual};
 }
+function makeColliderProxy(obj,definition){
+ const {shape,size,center}=definition;if(shape==='mesh')return null;
+ let geometry;
+ if(shape==='sphere')geometry=new THREE.SphereGeometry(.5,24,16);
+ else if(shape==='capsule')geometry=new THREE.CapsuleGeometry(.5,1,5,16);
+ else if(shape==='cylinder')geometry=new THREE.CylinderGeometry(.5,.5,1,24);
+ else geometry=new THREE.BoxGeometry(1,1,1);
+ const material=new THREE.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false});
+ const proxy=new THREE.Mesh(geometry,material);proxy.name='__ZDE_PHYSICS_COLLIDER__';proxy.userData.zdePhysicsProxy=true;proxy.position.copy(center);
+ proxy.scale.set(size.x,shape==='capsule'?size.y/2:size.y,size.z);proxy.castShadow=false;proxy.receiveShadow=false;obj.node.add(proxy);proxy.updateMatrixWorld(true);return proxy;
+}
+function getEditorPhysicsData(obj){
+ let data=editorPhysicsMeshCache.get(obj.node);obj.node.updateWorldMatrix(true,true);
+ if(!data){
+  const meshes=[];obj.node.traverse(child=>{if(child.isMesh&&child.geometry&&!child.userData.zdePhysicsProxy)meshes.push(child)});
+  const inverseRoot=new THREE.Matrix4().copy(obj.node.matrixWorld).invert(),localBounds=new THREE.Box3();
+  for(const mesh of meshes){if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();const relative=new THREE.Matrix4().multiplyMatrices(inverseRoot,mesh.matrixWorld);localBounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(relative));}
+  if(localBounds.isEmpty())localBounds.setFromCenterAndSize(new THREE.Vector3(),new THREE.Vector3(1,1,1));
+  const definition=getPhysicsColliderDefinition(obj,localBounds);let collisionMeshes=meshes,collisionBounds=localBounds.clone(),proxy=null;
+  if(definition){if(definition.shape==='mesh'){collisionMeshes=meshes;}else{proxy=makeColliderProxy(obj,definition);collisionMeshes=proxy?[proxy]:meshes;collisionBounds.setFromCenterAndSize(definition.center,definition.size);}}
+  data={meshes:collisionMeshes,localBounds:collisionBounds,worldBounds:new THREE.Box3(),proxy};editorPhysicsMeshCache.set(obj.node,data);
+ }
+ data.worldBounds.copy(data.localBounds).applyMatrix4(obj.node.matrixWorld);return data;
+}
+function invalidateEditorPhysicsData(obj){const data=obj&&editorPhysicsMeshCache.get(obj.node);if(data?.proxy){obj.node.remove(data.proxy);data.proxy.geometry.dispose();data.proxy.material.dispose()}if(obj?.node)editorPhysicsMeshCache.delete(obj.node)}
 function physicsMeshVisible(mesh,root){
  let node=mesh;
  while(node&&node!==root.parent){if(!node.visible)return false;if(node===root)break;node=node.parent}
@@ -794,16 +855,17 @@ function supportSurfaces(obj,bounds){
  return surfaces.sort((a,b)=>b.top-a.top);
 }
 function settleOnSupport(obj){
- const bounds=worldBounds(obj);const bottomOffset=bounds.min.y-obj.node.position.y;
+ const bounds=hasBehavior(obj,'physics')?getEditorPhysicsData(obj).worldBounds.clone():worldBounds(obj);const bottomOffset=bounds.min.y-obj.node.position.y;
  const surfaces=supportSurfaces(obj,bounds);
  const surface=surfaces.find(item=>item.top<=bounds.max.y+0.04&&item.top>=bounds.min.y-0.8);
  if(surface){obj.node.position.y+=surface.top-bounds.min.y;obj.runtime.vy=0;obj.runtime.onGround=true}
  else obj.runtime.onGround=false;
 }
 function applyVerticalPhysics(obj,dt){
- const r=obj.runtime,boundsBefore=worldBounds(obj),previousFoot=boundsBefore.min.y;
+ const r=obj.runtime,boundsBefore=hasBehavior(obj,'physics')?getEditorPhysicsData(obj).worldBounds.clone():worldBounds(obj),previousFoot=boundsBefore.min.y;
  const controller=obj.behaviors.find(b=>b.type==='controller'&&b.enabled!==false);
  const physics=obj.behaviors.find(b=>b.type==='physics'&&b.enabled!==false);
+ if(physics&&physics.bodyType==='static'&&!controller)return;
  const gravity=controller?.gravity??physics?.gravity??18;
  if(r.onGround&&r.vy<=0){r.groundProbeTimer=(r.groundProbeTimer??0)-dt;if(r.groundProbeTimer>0)return;r.groundProbeTimer=state.quality==='performance'?.18:.10}else r.groundProbeTimer=0;
  const surfaces=supportSurfaces(obj,boundsBefore);
@@ -815,18 +877,18 @@ function applyVerticalPhysics(obj,dt){
    const embedded=penetration>.11&&penetration<=penetrationLimit&&boundsBefore.max.y>item.top+.02;
    return Math.abs(penetration)<=.11||embedded;
   });
-  if(support){obj.node.position.y+=support.top-previousFoot;r.vy=0;r.onGround=true;return}
+  if(support){obj.node.position.y+=support.top-previousFoot;const bounce=physics?THREE.MathUtils.clamp(physics.restitution??.08,0,1):0;r.vy=Math.abs(r.vy)>.9?Math.abs(r.vy)*bounce:0;r.onGround=r.vy===0;if(support.object&&r.vy>0){const otherPhysics=support.object.behaviors?.find(b=>b.type==='physics'&&b.enabled!==false);if(otherPhysics&&otherPhysics.bodyType!=='static'){const m1=Math.max(.01,physics?.mass??1),m2=Math.max(.01,otherPhysics.mass??1),v1=-Math.abs(r.vy),v2=support.object.runtime?.vy||0,e=Math.min(physics?.restitution??.08,otherPhysics.restitution??.08);r.vy=((m1-e*m2)*v1+(1+e)*m2*v2)/(m1+m2);support.object.runtime.vy=((m2-e*m1)*v2+(1+e)*m1*v1)/(m1+m2)}}return}
  }
  r.vy-=gravity*dt;obj.node.position.y+=r.vy*dt;
  const boundsAfter=worldBounds(obj),currentFoot=boundsAfter.min.y;
  if(r.vy<=0){
   const landing=supportSurfaces(obj,boundsAfter).find(item=>previousFoot>=item.top-.16&&currentFoot<=item.top+.09);
-  if(landing){obj.node.position.y+=landing.top-currentFoot;r.vy=0;r.onGround=true;return}
+  if(landing){obj.node.position.y+=landing.top-currentFoot;const bounce=physics?THREE.MathUtils.clamp(physics.restitution??.08,0,1):0;r.vy=Math.abs(r.vy)>.9?Math.abs(r.vy)*bounce:0;r.onGround=r.vy===0;return}
  }
  r.onGround=false;
 }
 function collisionBounds(obj){
- const box=worldBounds(obj);
+ const box=hasBehavior(obj,'physics')?getEditorPhysicsData(obj).worldBounds.clone():worldBounds(obj);
  if(hasBehavior(obj,'controller')){
   const size=box.getSize(new THREE.Vector3());
   const shrinkX=Math.min(size.x*.14,.14),shrinkZ=Math.min(size.z*.14,.14);
@@ -1151,6 +1213,7 @@ function updatePlayButton(){
 }
 function startPlay(){
  if(state.playing)return;
+ if(state.objects.some(o=>hasBehavior(o,'online'))){toast('Build the game to test ZDE Online with its configured server.');return;}
  try{
   if(!renderer||!scene||!camera||!controls)throw new Error('3D engine is not initialized');
   clearInput();
@@ -1325,6 +1388,32 @@ const sun=new THREE.DirectionalLight(0xffffff,PRESET.sun);sun.position.set(9,15,
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshStandardMaterial({color:PRESET.ground,roughness:.96}));floor.rotation.x=-Math.PI/2;floor.position.y=-.035;floor.receiveShadow=true;scene.add(floor);
 const loader=new GLTFLoader(),objects=[],keys={},touchKeys=new Set(),moveAxis={x:0,y:0},groundRaycaster=new THREE.Raycaster(),groundDown=new THREE.Vector3(0,-1,0);groundRaycaster.firstHitOnly=true;const runtimePhysicsMeshCache=new WeakMap();let player=null,score=0,last=0,ready=false,cameraFollow=null,adaptivePixelRatio=QUALITY_CONFIG.pixel,perfLast=performance.now(),perfFrames=0,cameraYaw=0,cameraPitch=-.08,lookPointerId=null,lookX=0,lookY=0;
 const keyMap={KeyW:'w',ArrowUp:'w',KeyS:'s',ArrowDown:'s',KeyA:'a',ArrowLeft:'a',KeyD:'d',ArrowRight:'d',Space:'jump',KeyE:'interact',w:'w',s:'s',a:'a',d:'d',W:'w',S:'s',A:'a',D:'d',' ':'jump',e:'interact',E:'interact'};
+const ONLINE=PROJECT.objects.map(o=>(o.behaviors||[]).find(b=>b.type==='online'&&b.enabled!==false)).find(Boolean)||null;
+const remotePlayers=new Map();let onlineSocket=null,onlineLocalName='',onlineLocalSkin='#4c8dff',onlineSlot=0,onlineLastSent=0,onlineReady=false,onlineIoFactory=null;
+async function loadOnlineSocketClient(serverUrl){
+ if(typeof window.io==='function')return window.io;
+ const clientUrl=new URL('/socket.io/socket.io.js',serverUrl).href;
+ await new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src=clientUrl;script.async=true;
+  script.onload=()=>typeof window.io==='function'?resolve():reject(new Error('Socket.IO client loaded but window.io is unavailable.'));
+  script.onerror=()=>reject(new Error('Could not load Socket.IO client from '+clientUrl));
+  document.head.appendChild(script);
+ });
+ return window.io;
+}
+function parseOnlineSkins(){const raw=String(ONLINE?.skinOptions||'Blue:#4c8dff, Cyan:#39d6cf, Green:#28a879');const rows=raw.split(',').map(part=>{const bits=part.trim().split(':');const name=(bits[0]||'Skin').trim().slice(0,24);const color=(bits[1]||'#4c8dff').trim();return {name,color:/^#[0-9a-f]{6}$/i.test(color)?color:'#4c8dff'}}).filter(v=>v.name);return rows.length?rows:[{name:'Default',color:'#4c8dff'}]}
+function applyOnlineSkin(obj,color){if(!obj?.node)return;obj.node.traverse(n=>{if(!n.isMesh||!n.material)return;if(!n.userData.zdeOnlineSkinOriginal)n.userData.zdeOnlineSkinOriginal=(Array.isArray(n.material)?n.material:[n.material]).map(m=>m.clone());const originals=n.userData.zdeOnlineSkinOriginal,materials=Array.isArray(n.material)?n.material:[n.material];materials.forEach((m,i)=>{if(m.color){const base=originals[i]?.color?.clone();if(base)m.color.set(color)}})})}
+function onlineSpawn(slot){const mode=ONLINE?.spawnMode||'center',x=Number(ONLINE?.spawnX)||0,z=Number(ONLINE?.spawnZ)||0;if(mode==='custom')return {x:x+(slot%3-1)*1.6,z:z+Math.floor(slot/3)*1.6};if(mode==='random')return {x:x+(Math.random()-.5)*10,z:z+(Math.random()-.5)*10};const a=slot*Math.PI*2/Math.max(2,Number(ONLINE?.maxPlayers)||5);return {x:x+Math.cos(a)*2,z:z+Math.sin(a)*2}}
+function updateOnlineRoster(players){const list=document.getElementById('onlinePlayers');if(!list)return;list.replaceChildren();(players||[]).forEach(p=>{const item=document.createElement('div');item.className='online-player-name';item.textContent=p.name||'Player';list.appendChild(item)})}
+function createRemotePlayer(p){if(!ONLINE?.autoSpawn||!p?.id||p.id===onlineSocket?.id||remotePlayers.has(p.id))return;const color=/^#[0-9a-f]{6}$/i.test(p.skin)?p.skin:'#4c8dff',group=new THREE.Group(),body=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.85,5,12),new THREE.MeshStandardMaterial({color,roughness:.68})),head=new THREE.Mesh(new THREE.SphereGeometry(.25,16,12),new THREE.MeshStandardMaterial({color:0xf0c6a3}));body.position.y=.82;head.position.y=1.52;group.add(body,head);let pos=p.position;if(!pos||(Math.abs(Number(pos.x)||0)+Math.abs(Number(pos.z)||0)<.001))pos=onlineSpawn(p.slot||0);group.position.set(Number(pos.x)||0,Number(pos.y)||0,Number(pos.z)||0);group.rotation.y=Number(p.rotationY)||0;scene.add(group);remotePlayers.set(p.id,{node:group,target:new THREE.Vector3(group.position.x,group.position.y,group.position.z),rotationY:group.rotation.y})}
+function removeRemotePlayer(id){const remote=remotePlayers.get(id);if(!remote)return;scene.remove(remote.node);remote.node.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material)n.material.dispose()});remotePlayers.delete(id)}
+function setOnlineStatus(message){const node=document.getElementById('onlineStatus');if(node)node.textContent=message}
+function pushOnlineChat(message,name='System'){const feed=document.getElementById('onlineChatFeed');if(!feed)return;const row=document.createElement('div');row.className='online-chat-line';const who=document.createElement('b');who.textContent=name+': ';const body=document.createElement('span');body.textContent=message;row.append(who,body);feed.appendChild(row);while(feed.children.length>60)feed.firstChild.remove();feed.scrollTop=feed.scrollHeight}
+function showOnlineGate(){if(!ONLINE){ready=true;return}ready=false;const overlay=document.getElementById('onlineGate');if(!overlay)return;const skinSelect=document.getElementById('onlineSkin');const skins=parseOnlineSkins();skinSelect.replaceChildren();skins.forEach(s=>{const option=document.createElement('option');option.value=s.color;option.textContent=s.name;skinSelect.appendChild(option)});skinSelect.hidden=ONLINE.allowSkinSelection===false;document.getElementById('onlineSkinLabel').hidden=ONLINE.allowSkinSelection===false;document.getElementById('onlineChatPanel').hidden=!ONLINE.chatEnabled;overlay.style.display='grid';document.getElementById('onlineName').focus()}
+async function enterOnlineRoom(mode){if(!ONLINE||onlineSocket)return;const name=document.getElementById('onlineName').value.trim().slice(0,24);if(!name){setOnlineStatus('Enter a player name first.');return}const code=document.getElementById('onlineRoomCode').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,12);if(mode==='join'&&!code){setOnlineStatus('Enter a room code to join.');return}const url=String(ONLINE.serverUrl||'http://localhost:3000').trim();if(!/^https?:\\/\\//i.test(url)){setOnlineStatus('Server URL must start with http:// or https://');return}onlineLocalName=name;onlineLocalSkin=ONLINE.allowSkinSelection===false?parseOnlineSkins()[0].color:(document.getElementById('onlineSkin').value||parseOnlineSkins()[0].color);setOnlineStatus('Connecting to server...');document.getElementById('onlineCreate').disabled=true;document.getElementById('onlineJoin').disabled=true;try{onlineIoFactory=await loadOnlineSocketClient(url);const socket=onlineIoFactory(url,{transports:['websocket','polling'],timeout:12000,reconnection:false});onlineSocket=socket;let completed=false;socket.on('connect',()=>{socket.emit('room:enter',{mode,code,name,skin:onlineLocalSkin,maxPlayers:ONLINE.maxPlayers||5},result=>{if(completed)return;if(!result?.ok){setOnlineStatus(result?.error||'Could not enter the room.');socket.disconnect();onlineSocket=null;document.getElementById('onlineCreate').disabled=false;document.getElementById('onlineJoin').disabled=false;return}completed=true;onlineSlot=Number(result.self?.slot)||0;const local=player||objects.find(o=>has(o,'online'))||objects.find(o=>has(o,'controller'))||objects.find(o=>has(o,'driving'));if(local){player=local;const point=onlineSpawn(onlineSlot);local.node.position.x=point.x;local.node.position.z=point.z;applyOnlineSkin(local,onlineLocalSkin)}(result.players||[]).forEach(p=>{if(p.id!==socket.id)createRemotePlayer(p)});updateOnlineRoster(result.players||[]);document.getElementById('onlineRoomCodeDisplay').textContent=result.roomCode;document.getElementById('onlineRoomHud').style.display='block';document.getElementById('onlineGate').style.display='none';document.getElementById('onlineChatPanel').hidden=!ONLINE.chatEnabled;ready=true;onlineReady=true;setOnlineStatus('Connected');if(ONLINE.chatEnabled)pushOnlineChat('Connected to room '+result.roomCode,'ZDE');});});socket.on('connect_error',err=>{setOnlineStatus('Connection failed: '+(err?.message||'server unavailable'));socket.disconnect();onlineSocket=null;document.getElementById('onlineCreate').disabled=false;document.getElementById('onlineJoin').disabled=false});socket.on('player:joined',p=>{createRemotePlayer(p);pushOnlineChat((p.name||'A player')+' joined','ZDE');});socket.on('player:left',p=>{removeRemotePlayer(p.id);pushOnlineChat((p.name||'A player')+' left','ZDE')});socket.on('players:list',list=>updateOnlineRoster(list));socket.on('player:update',p=>{const remote=remotePlayers.get(p.id);if(remote&&p.position){remote.target.set(Number(p.position.x)||0,Number(p.position.y)||0,Number(p.position.z)||0);remote.rotationY=Number(p.rotationY)||0}});socket.on('chat:message',m=>pushOnlineChat(m.text||'',m.name||'Player'));}catch(error){console.error('ZDE Online connection error',error);onlineSocket=null;setOnlineStatus('Online client error: '+(error?.message||'Check the server URL and server status.'));document.getElementById('onlineCreate').disabled=false;document.getElementById('onlineJoin').disabled=false}}
+function updateOnlineNetwork(now){if(!ONLINE||!onlineSocket?.connected||!onlineReady||!player)return;if(now-onlineLastSent>=50){onlineLastSent=now;onlineSocket.emit('player:update',{position:{x:player.node.position.x,y:player.node.position.y,z:player.node.position.z},rotationY:player.node.rotation.y})}for(const remote of remotePlayers.values()){remote.node.position.lerp(remote.target,.28);remote.node.rotation.y=THREE.MathUtils.lerp(remote.node.rotation.y,remote.rotationY,.28)}}
+function leaveOnlineRoom(){if(onlineSocket){onlineSocket.disconnect();onlineSocket=null}for(const id of [...remotePlayers.keys()])removeRemotePlayer(id);onlineReady=false}
+
 function has(o,type){return !!o.behaviors?.some(b=>b.type===type&&b.enabled!==false)}
 function cameraMode(o){return o?.behaviors?.find(b=>(b.type==='cameraFirst'||b.type==='cameraThird')&&b.enabled!==false)?.type||null}
 function rotateCamera(dx,dy){cameraYaw-=dx*.0042;cameraPitch=THREE.MathUtils.clamp(cameraPitch-dy*.0032,-1.2,1.2)}
@@ -1342,13 +1431,23 @@ function makePrimitive(kind){const g=new THREE.Group();let mesh=null;
  else if(kind==='adl'){const light=new THREE.DirectionalLight(0xffedc2,2.6);light.position.set(7,11,6);light.target.position.set(0,0,0);light.castShadow=QUALITY_CONFIG.shadows;light.userData.zdeADLLight=true;light.shadow.mapSize.set(QUALITY_CONFIG.shadowSize,QUALITY_CONFIG.shadowSize);light.shadow.camera.left=-25;light.shadow.camera.right=25;light.shadow.camera.top=25;light.shadow.camera.bottom=-25;light.shadow.bias=-.00025;g.add(light,light.target)}
  if(mesh)g.add(mesh);g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});return g;
 }
+const gltfSourceCache=new WeakMap();
 async function loadGLTF(def){
- if(def.src&&def.src.startsWith('data:')){
-  const comma=def.src.indexOf(',');const raw=atob(def.src.slice(comma+1));const bytes=new Uint8Array(raw.length);
-  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
-  return await loader.parseAsync(bytes.buffer,'');
+ let pending=gltfSourceCache.get(def);
+ if(!pending){
+  pending=(async()=>{
+   if(def.src&&def.src.startsWith('data:')){
+    const comma=def.src.indexOf(','),raw=atob(def.src.slice(comma+1)),bytes=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+    return await loader.parseAsync(bytes.buffer,'');
+   }
+   return await loader.loadAsync(def.src||def.path);
+  })();
+  gltfSourceCache.set(def,pending);
+  pending.catch(()=>gltfSourceCache.delete(def));
  }
- return await loader.loadAsync(def.src||def.path);
+ const source=await pending,root=source.scene||source.scenes?.[0];
+ return {...source,scene:root?cloneSkeleton(root):null};
 }
 function uniqueBoxes(boxes){const seen=new Set(),out=[];for(const b of boxes){const k=[b.min.x,b.min.y,b.min.z,b.max.x,b.max.y,b.max.z].map(v=>v.toFixed(2)).join('|');if(!seen.has(k)){seen.add(k);out.push(b.clone())}}return out}
 function extractInteriorGeometry(root,rootBounds){
@@ -1384,27 +1483,25 @@ async function loadObject(v){
  if(cameraMode(o)){const eye=bounds(o),height=Math.max(.5,eye.max.y-eye.min.y);o.runtime.cameraEyeOffset=eye.min.y-o.node.position.y+height*.9;o.runtime.cameraForwardOffset=Math.max(.70,Math.min(.90,height*.42))}if(has(o,'collectible')&&v.visible!==false)node.visible=true;objects.push(o);return o;
 }
 function setAnimation(o,motion){if(!o?.mixer||!o.clips?.length)return;const patterns={idle:/idle|stand|rest|breath/i,walk:/walk|run|move|locomotion/i,jump:/jump|leap/i};const clip=o.clips.find(c=>patterns[motion]?.test(c.name));if(!clip){if(motion==='idle'){o.mixer.stopAllAction();o.currentAction=null}return}const next=o.mixer.clipAction(clip);if(o.currentAction===next)return;next.reset().fadeIn(.16).play();if(o.currentAction)o.currentAction.fadeOut(.16);o.currentAction=next}
-function bounds(o){o.node.updateWorldMatrix(true,true);return new THREE.Box3().setFromObject(o.node)}
-function solidObject(o){return ['cube','sphere','house','tree','cylinder','platform','ground','enemy'].includes(o.kind)||o.behaviors?.some(b=>b.type==='physics'&&b.enabled!==false)||(o.kind==='model'&&o.solid!==false&&o.category!=='interior'&&o.category!=='collectible'&&o.category!=='vehicle')}
+function getPhysicsColliderDefinition(obj,localBounds){const b=obj.behaviors?.find(v=>v.type==='physics'&&v.enabled!==false);if(!b)return null;const size=localBounds.getSize(new THREE.Vector3()),center=localBounds.getCenter(new THREE.Vector3()),auto=obj.kind==='sphere'?'sphere':obj.kind==='cylinder'?'cylinder':(obj.kind==='player'||obj.category==='character')?'capsule':'box',shape=b.colliderMode==='manual'?(b.colliderShape||'box'):auto,dimensions=b.colliderMode==='manual'?new THREE.Vector3(Math.max(.05,Number(b.colliderSizeX)||1),Math.max(.05,Number(b.colliderSizeY)||1),Math.max(.05,Number(b.colliderSizeZ)||1)):size;return {shape,center,size:dimensions}}
+function makeColliderProxy(obj,definition){const {shape,size,center}=definition;if(shape==='mesh')return null;let geometry;if(shape==='sphere')geometry=new THREE.SphereGeometry(.5,24,16);else if(shape==='capsule')geometry=new THREE.CapsuleGeometry(.5,1,5,16);else if(shape==='cylinder')geometry=new THREE.CylinderGeometry(.5,.5,1,24);else geometry=new THREE.BoxGeometry(1,1,1);const material=new THREE.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false});const proxy=new THREE.Mesh(geometry,material);proxy.name='__ZDE_PHYSICS_COLLIDER__';proxy.userData.zdePhysicsProxy=true;proxy.position.copy(center);proxy.scale.set(size.x,shape==='capsule'?size.y/2:size.y,size.z);proxy.castShadow=false;proxy.receiveShadow=false;obj.node.add(proxy);proxy.updateMatrixWorld(true);return proxy}
+function bounds(o){o.node.updateWorldMatrix(true,true);if(has(o,'physics'))return getRuntimePhysicsData(o).worldBounds.clone();return new THREE.Box3().setFromObject(o.node)}
+function solidObject(o){const physics=o.behaviors?.find(b=>b.type==='physics'&&b.enabled!==false);if(physics)return physics.collisionEnabled!==false;return ['cube','sphere','house','tree','cylinder','platform','ground','enemy'].includes(o.kind)||(o.kind==='model'&&o.solid!==false&&o.category!=='interior'&&o.category!=='collectible'&&o.category!=='vehicle')}
 function overlap(a,b,pad=.018){return a.max.x>b.min.x+pad&&a.min.x<b.max.x-pad&&a.max.z>b.min.z+pad&&a.min.z<b.max.z-pad}
 function actorBox(o){const b=bounds(o);if(has(o,'controller')){const s=b.getSize(new THREE.Vector3()),sx=Math.min(s.x*.14,.14),sz=Math.min(s.z*.14,.14);b.min.x+=sx;b.max.x-=sx;b.min.z+=sz;b.max.z-=sz}return b}
 function overlapDepthXZ(a,b){const x=Math.max(0,Math.min(a.max.x,b.max.x)-Math.max(a.min.x,b.min.x)),z=Math.max(0,Math.min(a.max.z,b.max.z)-Math.max(a.min.z,b.min.z));return x>0&&z>0?Math.min(x,z):0}
 function getRuntimePhysicsData(o){
- let data=runtimePhysicsMeshCache.get(o.node);
- o.node.updateWorldMatrix(true,true);
+ let data=runtimePhysicsMeshCache.get(o.node);o.node.updateWorldMatrix(true,true);
  if(!data){
-  const meshes=[];o.node.traverse(n=>{if(n.isMesh&&n.geometry)meshes.push(n)});
+  const meshes=[];o.node.traverse(n=>{if(n.isMesh&&n.geometry&&!n.userData.zdePhysicsProxy)meshes.push(n)});
   const inverseRoot=new THREE.Matrix4().copy(o.node.matrixWorld).invert(),localBounds=new THREE.Box3();
-  for(const mesh of meshes){
-   if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
-   const relative=new THREE.Matrix4().multiplyMatrices(inverseRoot,mesh.matrixWorld);
-   localBounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(relative));
-  }
-  data={meshes,localBounds,worldBounds:new THREE.Box3()};
-  runtimePhysicsMeshCache.set(o.node,data);
+  for(const mesh of meshes){if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();const relative=new THREE.Matrix4().multiplyMatrices(inverseRoot,mesh.matrixWorld);localBounds.union(mesh.geometry.boundingBox.clone().applyMatrix4(relative));}
+  if(localBounds.isEmpty())localBounds.setFromCenterAndSize(new THREE.Vector3(),new THREE.Vector3(1,1,1));
+  const definition=getPhysicsColliderDefinition(o,localBounds);let collisionMeshes=meshes,collisionBounds=localBounds.clone(),proxy=null;
+  if(definition){if(definition.shape==='mesh'){collisionMeshes=meshes;}else{proxy=makeColliderProxy(o,definition);collisionMeshes=proxy?[proxy]:meshes;collisionBounds.setFromCenterAndSize(definition.center,definition.size);}}
+  data={meshes:collisionMeshes,localBounds:collisionBounds,worldBounds:new THREE.Box3(),proxy};runtimePhysicsMeshCache.set(o.node,data);
  }
- data.worldBounds.copy(data.localBounds).applyMatrix4(o.node.matrixWorld);
- return data;
+ data.worldBounds.copy(data.localBounds).applyMatrix4(o.node.matrixWorld);return data;
 }
 function groundSurfaceAt(o,x,z,referenceFoot,maxStepUp=.78,maxDrop=2.5){
  const origin=new THREE.Vector3(x,referenceFoot+maxStepUp+.05,z);
@@ -1575,13 +1672,13 @@ function drive(o,dt){
 }
 function updatePhysicsObject(o,dt){
  if(!has(o,'physics')||has(o,'float')||has(o,'bounce'))return;
- const r=o.runtime,behavior=o.behaviors.find(b=>b.type==='physics'&&b.enabled!==false),gravity=behavior?.gravity??18,old=o.node.position.y;
+ const r=o.runtime,behavior=o.behaviors.find(b=>b.type==='physics'&&b.enabled!==false);if(behavior?.bodyType==='static')return;const gravity=behavior?.gravity??18,old=o.node.position.y;
  if(r.onGround&&r.vy<=0){r.groundProbeTimer=(r.groundProbeTimer??0)-dt;if(r.groundProbeTimer>0)return;r.groundProbeTimer=QUALITY==='performance'?.18:.10}else r.groundProbeTimer=0;
  r.vy-=gravity*dt;
  const next=old+r.vy*dt,support=groundTop(o,o.node.position.x,o.node.position.z,old,next);
  const footOffset=bounds(o).min.y-o.node.position.y;
  if(r.vy<=0&&Number.isFinite(support)&&next+footOffset<=support){
-  o.node.position.y+=support-(old+footOffset);r.vy=0;r.onGround=true;
+  o.node.position.y+=support-(old+footOffset);const bounce=THREE.MathUtils.clamp(behavior?.restitution??.08,0,1);r.vy=Math.abs(r.vy)>.9?Math.abs(r.vy)*bounce:0;r.onGround=r.vy===0;
  }else{o.node.position.y=next;r.onGround=false}
 }
 function setOpacity(o,opacity){const alpha=THREE.MathUtils.clamp(opacity,0,1);o.node.traverse(n=>{if(!n.isMesh||!n.material)return;for(const m of(Array.isArray(n.material)?n.material:[n.material])){if(!m.userData)m.userData={};if(m.userData.zdeBaseOpacity===undefined){m.userData.zdeBaseOpacity=m.opacity??1;m.userData.zdeBaseTransparent=!!m.transparent;m.userData.zdeBaseDepthWrite=m.depthWrite!==false}m.opacity=m.userData.zdeBaseOpacity*alpha;m.transparent=alpha<.999||m.userData.zdeBaseTransparent;m.depthWrite=alpha<.999?false:m.userData.zdeBaseDepthWrite;m.needsUpdate=true}})}
@@ -1631,6 +1728,7 @@ function animate(t){
     o.node.visible=false;score++;scoreEl.textContent='★ '+score;
    }
   }
+  updateOnlineNetwork(t);
   const cameraTarget=player||cameraFollow;
   if(cameraTarget?.node){
    const follow=cameraTarget.node.position,mode=cameraMode(cameraTarget);
@@ -1686,12 +1784,40 @@ const stopCameraLook=e=>{if(lookPointerId===e.pointerId)lookPointerId=null};
 gameCanvas.addEventListener('pointerup',stopCameraLook);gameCanvas.addEventListener('pointercancel',stopCameraLook);
 function actionForKey(e){return keyMap[e.code]||keyMap[e.key]||null}window.addEventListener('keydown',e=>{const a=actionForKey(e);if(!a)return;e.preventDefault();keys[a]=true},true);window.addEventListener('keyup',e=>{const a=actionForKey(e);if(a){e.preventDefault();keys[a]=false;if(a==='interact'&&player)player.runtime.interactHeld=false}},true);window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;touchKeys.clear();moveAxis.x=0;moveAxis.y=0;const knob=document.getElementById('moveJoystickKnob');if(knob)knob.style.transform='translate(-50%,-50%)'});
 for(const btn of document.querySelectorAll('[data-key]')){const k=btn.dataset.key;const down=e=>{e.preventDefault();touchKeys.add(k);try{btn.setPointerCapture(e.pointerId)}catch(_){}};const up=e=>{e.preventDefault();touchKeys.delete(k);if(k==='interact'&&player)player.runtime.interactHeld=false};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up)}
-(async()=>{try{for(const v of PROJECT.objects)await loadObject(v);player=objects.find(o=>has(o,'controller'))||objects.find(o=>has(o,'driving'))||null;if(player){player.runtime.vy=0;player.runtime.onGround=true;for(const b of player.behaviors||[]){if(b.type==='camera'){} }}document.getElementById('loading').style.display='none';if(!player){hint.style.display='block';hint.textContent='Add Player Controller or Vehicle Driving to any object to control it.'}else if(TARGET==='desktop')document.getElementById('touchControls').style.display='none';else if(TARGET==='mobile')document.getElementById('touchControls').style.display='flex';else document.getElementById('touchControls').style.display='flex';cameraFollow=objects.find(o=>has(o,'cameraFirst')||has(o,'cameraThird')||has(o,'camera'))||player||null;cameraYaw=(player||cameraFollow)?.node.rotation.y||0;cameraPitch=-0.08;setupRuntimeJoystick();ready=true;requestAnimationFrame(animate)}catch(err){console.error(err);document.getElementById('loading').textContent='Could not load game assets: '+err.message}})();
+document.getElementById('onlineCreate')?.addEventListener('click',()=>enterOnlineRoom('create'));
+document.getElementById('onlineJoin')?.addEventListener('click',()=>enterOnlineRoom('join'));
+document.getElementById('onlineName')?.addEventListener('keydown',e=>{if(e.key==='Enter')enterOnlineRoom('create')});
+document.getElementById('onlineChatSend')?.addEventListener('click',()=>{const input=document.getElementById('onlineChatInput'),text=input.value.trim().slice(0,240);if(text&&onlineSocket?.connected){onlineSocket.emit('chat:send',{text});input.value=''}});
+document.getElementById('onlineChatInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('onlineChatSend').click()});
+async function loadProjectObjects(){
+ const items=PROJECT.objects||[],total=items.length,loaded=new Array(total);
+ if(!total)return;
+ let cursor=0,completed=0;
+ const status=document.getElementById('loadingStatus'),bar=document.getElementById('loadingProgressBar');
+ async function worker(){
+  while(true){
+   const index=cursor++;
+   if(index>=total)return;
+   const source=items[index];
+   if(status)status.textContent='Loading '+(completed+1)+'/'+total+': '+(source.name||source.kind||'Object');
+   loaded[index]=await loadObject(source);
+   completed++;
+   if(status)status.textContent='Loaded '+completed+'/'+total+' objects';
+   if(bar)bar.style.width=(completed/total*100)+'%';
+   await new Promise(resolve=>requestAnimationFrame(resolve));
+  }
+ }
+ const results=await Promise.allSettled(Array.from({length:Math.min(2,total)},()=>worker()));
+ const failed=results.find(result=>result.status==='rejected');
+ if(failed)throw failed.reason;
+ objects.splice(0,objects.length,...loaded.filter(Boolean));
+}
+(async()=>{try{await loadProjectObjects();player=objects.find(o=>has(o,'controller'))||objects.find(o=>has(o,'driving'))||null;if(player){player.runtime.vy=0;player.runtime.onGround=true;for(const b of player.behaviors||[]){if(b.type==='camera'){} }}document.getElementById('loading').style.display='none';if(!player){hint.style.display='block';hint.textContent='Add Player Controller or Vehicle Driving to any object to control it.'}else if(TARGET==='desktop')document.getElementById('touchControls').style.display='none';else if(TARGET==='mobile')document.getElementById('touchControls').style.display='flex';else document.getElementById('touchControls').style.display='flex';cameraFollow=objects.find(o=>has(o,'cameraFirst')||has(o,'cameraThird')||has(o,'camera'))||player||null;cameraYaw=(player||cameraFollow)?.node.rotation.y||0;cameraPitch=-0.08;setupRuntimeJoystick();showOnlineGate();requestAnimationFrame(animate)}catch(err){console.error(err);document.getElementById('loading').textContent='Could not load game assets: '+err.message}})();
 `;
  const projectEscaped=safeProject,defsEscaped=safeDefs;
- return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>'+title+'</title><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.9.18/build/index.module.js"}}<\/script><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#09121d;color:#f2f6fb;font:14px Segoe UI,Arial,sans-serif}#gameCanvas{position:absolute;inset:0}#gameCanvas canvas{display:block;width:100%;height:100%}.hud{position:absolute;z-index:3;left:14px;top:14px;padding:9px 13px;border:1px solid #ffffff30;border-radius:10px;background:#0b1624d9;backdrop-filter:blur(9px);font-weight:800}#hint{position:absolute;z-index:4;top:14px;left:50%;transform:translateX(-50%);display:none;padding:9px 14px;border-radius:9px;border:1px solid #7ab5d6;background:#0b1b2beF;font-weight:800;white-space:nowrap}#loading{position:absolute;z-index:9;inset:0;display:grid;place-items:center;background:#09121d;font-size:16px}.mobile{display:none;position:absolute;z-index:5;left:14px;right:14px;bottom:16px;justify-content:space-between;align-items:flex-end;pointer-events:none}.move-joystick{position:relative;width:126px;height:126px;flex:0 0 126px;pointer-events:auto;touch-action:none;user-select:none}.joystick-base{position:absolute;inset:5px;border:1px solid #ffffff77;border-radius:50%;background:radial-gradient(circle at 50% 45%,#29425fdf,#14243bdc);box-shadow:0 5px 18px #0007,inset 0 0 0 7px #ffffff08;backdrop-filter:blur(5px)}.joystick-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;border:1px solid #c5d9e9;border-radius:50%;background:linear-gradient(145deg,#5b88aa,#1a3856);box-shadow:0 4px 12px #0009;transform:translate(-50%,-50%);pointer-events:none}.action{display:flex;gap:8px;align-items:end;pointer-events:auto}.action button{width:58px;height:58px;border:1px solid #ffffff77;border-radius:50%;background:#14243bdc;color:#fff;font-weight:900;touch-action:none}@media(pointer:coarse),(max-width:760px){.mobile{display:flex}}@media(max-width:520px){.hud{font-size:12px}.mobile{bottom:12px}}</style></head><body><div id="gameCanvas"></div><div class="hud">'+title+' <span id="score">★ 0</span></div><div id="hint"></div><div id="loading">Loading world...</div><div id="touchControls" class="mobile"><div class="move-joystick" id="moveJoystick" aria-label="Movement joystick"><div class="joystick-base"></div><div class="joystick-knob" id="moveJoystickKnob"></div></div><div class="action"><button id="touchEnter" data-key="interact">ENTER</button><button data-key="jump">JUMP</button></div></div><script id="projectData" type="application/json">'+projectEscaped+'<\/script><script id="modelData" type="application/json">'+defsEscaped+'<\/script><script type="module">'+runtime+'<\/script></body></html>';
+ return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>'+title+'</title><script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/","three-mesh-bvh":"./vendor/three-mesh-bvh/build/index.module.js"}}<\/script><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#09121d;color:#f2f6fb;font:14px Segoe UI,Arial,sans-serif}#gameCanvas{position:absolute;inset:0}#gameCanvas canvas{display:block;width:100%;height:100%}.hud{position:absolute;z-index:3;left:14px;top:14px;padding:9px 13px;border:1px solid #ffffff30;border-radius:10px;background:#0b1624d9;backdrop-filter:blur(9px);font-weight:800}#hint{position:absolute;z-index:4;top:14px;left:50%;transform:translateX(-50%);display:none;padding:9px 14px;border-radius:9px;border:1px solid #7ab5d6;background:#0b1b2beF;font-weight:800;white-space:nowrap}#loading{position:absolute;z-index:9;inset:0;display:grid;place-items:center;background:#09121d;font-size:16px;text-align:center;padding:24px}.loading-status{margin-top:12px;color:#a6b5c8;font-size:12px;font-weight:400}.loading-track{width:min(280px,70vw);height:6px;margin:12px auto 0;border-radius:99px;overflow:hidden;background:#233448}.loading-track span{display:block;width:0;height:100%;background:#39d6cf;transition:width .16s}.online-gate{position:absolute;z-index:12;inset:0;display:grid;place-items:center;padding:16px;background:#06101ddd;backdrop-filter:blur(12px)}.online-card{width:min(430px,100%);padding:22px;border:1px solid #38536d;border-radius:16px;background:#101c2c;box-shadow:0 22px 70px #0009}.online-kicker{color:#39d6cf;font-size:10px;font-weight:900;letter-spacing:1.6px}.online-card h1{margin:8px 0;font-size:26px}.online-card p{color:#a6b5c8;font-size:12px;line-height:1.5}.online-card label{display:flex;flex-direction:column;gap:6px;margin:12px 0;color:#c4d4e7;font-size:11px;font-weight:800}.online-card input,.online-card select,.online-chat input{width:100%;min-width:0;padding:11px;border:1px solid #344a63;border-radius:8px;background:#091321;color:#f2f6fb;font:inherit}.online-buttons{display:flex;margin:12px 0 8px}.online-card button,.online-chat button{padding:10px 12px;background:#116c60;border-color:#218d7d;font-weight:900}.online-buttons button{width:100%}.online-join-row,.online-chat-row{display:flex;gap:7px}.online-join-row button{white-space:nowrap}.online-status{min-height:18px;margin-top:12px;color:#88cfc7;font-size:11px;line-height:1.45}.online-room-hud{position:absolute;z-index:6;top:14px;right:14px;width:min(190px,45vw);padding:10px;border:1px solid #ffffff38;border-radius:9px;background:#0b1624d9;backdrop-filter:blur(7px)}.online-room-code{font-size:9px;letter-spacing:1px;color:#9fb5cc;margin-bottom:7px}.online-room-code b{color:#39d6cf;font-size:12px}.online-players{display:flex;flex-direction:column;gap:4px}.online-player-name{padding:5px 7px;border-radius:5px;background:#192b40;color:#e7f0fa;font-size:11px;overflow-wrap:anywhere}.online-chat{position:absolute;z-index:6;left:14px;top:65px;width:min(280px,55vw);padding:8px;border:1px solid #ffffff35;border-radius:9px;background:#0b1624d9}.online-chat[hidden]{display:none}.online-chat-feed{max-height:130px;overflow:auto;font-size:10px;color:#dce8f4}.online-chat-line{padding:3px 0;overflow-wrap:anywhere}.online-chat-line b{color:#39d6cf}.online-chat-row{margin-top:7px}.online-chat-row input{padding:8px}.online-chat button{padding:7px 9px;font-size:10px}.mobile{display:none;position:absolute;z-index:5;left:14px;right:14px;bottom:16px;justify-content:space-between;align-items:flex-end;pointer-events:none}.move-joystick{position:relative;width:126px;height:126px;flex:0 0 126px;pointer-events:auto;touch-action:none;user-select:none}.joystick-base{position:absolute;inset:5px;border:1px solid #ffffff77;border-radius:50%;background:radial-gradient(circle at 50% 45%,#29425fdf,#14243bdc);box-shadow:0 5px 18px #0007,inset 0 0 0 7px #ffffff08;backdrop-filter:blur(5px)}.joystick-knob{position:absolute;left:50%;top:50%;width:48px;height:48px;border:1px solid #c5d9e9;border-radius:50%;background:linear-gradient(145deg,#5b88aa,#1a3856);box-shadow:0 4px 12px #0009;transform:translate(-50%,-50%);pointer-events:none}.action{display:flex;gap:8px;align-items:end;pointer-events:auto}.action button{width:58px;height:58px;border:1px solid #ffffff77;border-radius:50%;background:#14243bdc;color:#fff;font-weight:900;touch-action:none}@media(pointer:coarse),(max-width:760px){.mobile{display:flex}}@media(max-width:520px){.hud{font-size:12px}.mobile{bottom:12px}}</style></head><body><div id="gameCanvas"></div><div class="hud">'+title+' <span id="score">★ 0</span></div><div id="hint"></div><div id="loading"><div><strong>Loading world...</strong><div id="loadingStatus" class="loading-status">Preparing game assets...</div><div class="loading-track"><span id="loadingProgressBar"></span></div></div></div><div id="onlineGate" class="online-gate" style="display:none"><div class="online-card"><div class="online-kicker">ZERO DOWN ENGINE / ONLINE</div><h1>Join the game</h1><p>Choose your player identity, then create a room or join with its code.</p><label>Player name<input id="onlineName" maxlength="24" autocomplete="nickname" placeholder="Your name"></label><label id="onlineSkinLabel">Player skin<select id="onlineSkin"></select></label><div class="online-buttons"><button id="onlineCreate" type="button">＋ Create Server</button></div><div class="online-join-row"><input id="onlineRoomCode" maxlength="12" placeholder="Server code" aria-label="Server code"><button id="onlineJoin" type="button">Join Server</button></div><div id="onlineStatus" class="online-status" aria-live="polite">Enter your name to continue.</div></div></div><div id="onlineRoomHud" class="online-room-hud" style="display:none"><div class="online-room-code">ROOM <b id="onlineRoomCodeDisplay"></b></div><div id="onlinePlayers" class="online-players"></div></div><div id="onlineChatPanel" class="online-chat" hidden><div id="onlineChatFeed" class="online-chat-feed"></div><div class="online-chat-row"><input id="onlineChatInput" maxlength="240" placeholder="Message..."><button id="onlineChatSend" type="button">Send</button></div></div><div id="touchControls" class="mobile"><div class="move-joystick" id="moveJoystick" aria-label="Movement joystick"><div class="joystick-base"></div><div class="joystick-knob" id="moveJoystickKnob"></div></div><div class="action"><button id="touchEnter" data-key="interact">ENTER</button><button data-key="jump">JUMP</button></div></div><script id="projectData" type="application/json">'+projectEscaped+'<\/script><script id="modelData" type="application/json">'+defsEscaped+'<\/script><script type="module">'+runtime+'<\/script></body></html>';
 }
-function serialize(){return{engine:'Zero Down Engine',version:'1.3.3',mode:state.mode,environment:state.worldPreset,quality:state.quality,nextId:state.nextId,selected:state.selected,objects:state.objects.map(o=>({id:o.id,kind:o.kind,category:o.category||null,modelId:o.modelId||null,customGLBData:null,customGLBName:o.customGLBName||MODEL_ASSETS[o.modelId]?.file?.name||null,name:o.name,x:o.node.position.x,y:o.node.position.y,z:o.node.position.z,x2:o.x2,y2:o.y2,size:o.size,scale:o.node.scale.x,scaleXYZ:{x:o.node.scale.x,y:o.node.scale.y,z:o.node.scale.z},solid:o.solid,locked:!!o.locked,visible:o.node.visible!==false,rotation:{x:o.node.rotation.x,y:o.node.rotation.y,z:o.node.rotation.z},color:o.color,adlIntensity:o.adlIntensity??null,behaviors:o.behaviors.map(b=>({...b,baseX:o.node.position.x,baseY:o.node.position.y,baseZ:o.node.position.z,baseX2:o.x2,baseY2:o.y2,baseScaleX:o.node.scale.x,baseScaleY:o.node.scale.y,baseScaleZ:o.node.scale.z}))}))}}
+function serialize(){return{engine:'Zero Down Engine',version:'1.4.3',mode:state.mode,environment:state.worldPreset,quality:state.quality,nextId:state.nextId,selected:state.selected,objects:state.objects.map(o=>({id:o.id,kind:o.kind,category:o.category||null,modelId:o.modelId||null,customGLBData:null,customGLBName:o.customGLBName||MODEL_ASSETS[o.modelId]?.file?.name||null,name:o.name,x:o.node.position.x,y:o.node.position.y,z:o.node.position.z,x2:o.x2,y2:o.y2,size:o.size,scale:o.node.scale.x,scaleXYZ:{x:o.node.scale.x,y:o.node.scale.y,z:o.node.scale.z},solid:o.solid,locked:!!o.locked,visible:o.node.visible!==false,rotation:{x:o.node.rotation.x,y:o.node.rotation.y,z:o.node.rotation.z},color:o.color,adlIntensity:o.adlIntensity??null,behaviors:o.behaviors.map(b=>({...b,baseX:o.node.position.x,baseY:o.node.position.y,baseZ:o.node.position.z,baseX2:o.x2,baseY2:o.y2,baseScaleX:o.node.scale.x,baseScaleY:o.node.scale.y,baseScaleZ:o.node.scale.z}))}))}}
 async function serializeProjectForSave(){
  const project=serialize(),assetData=new Map();
  for(const item of project.objects){
